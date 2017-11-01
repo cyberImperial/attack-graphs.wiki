@@ -7,3 +7,11 @@ other):
 - other peer gets a unique name (like **veth**3c6a)
 
 You can think of a veth interface as one end of a virtual network cable. One end is plugged into the docker0 bridge, and the other end is plugged into the container. By binding every veth* interface to the docker0 bridge, Docker creates a virtual subnet shared between the host machine and every Docker container. (thus, every created container gets connected by default to the docker0 network)
+
+```
+root@b9107458f16a:/# traceroute google.com
+traceroute to google.com (74.125.228.78), 30 hops max, 60 byte
+packets
+172.17.42.1 (172.17.42.1)  
+...
+```
