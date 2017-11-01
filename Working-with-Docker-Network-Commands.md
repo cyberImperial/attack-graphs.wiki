@@ -22,3 +22,16 @@ $ docker run --network=isolated_nw --ip=172.25.3.3 -itd --name=container3 busybo
 ```
 
 ![](https://docs.docker.com/engine/userguide/networking/images/working.png)
+
+Currently, container2 is attached to both bridge and isolated_nw networks, so it can communicate with both container1 and container3. However, container3 and container1 do not have any networks in common, so they cannot communicate. To verify this, attach to container3 and try to ping container1 by IP address.
+
+```
+$ docker attach container3
+
+$ ping 172.17.0.2
+PING 172.17.0.2 (172.17.0.2): 56 data bytes
+^C
+
+--- 172.17.0.2 ping statistics ---
+10 packets transmitted, 0 packets received, 100% packet loss
+```
