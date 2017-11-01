@@ -37,40 +37,46 @@ To detach from the container1 container and leave it running, use the keyboard s
 
 You can create a new **bridge network**, **overlay network** or **MACVLAN network**. You can also create a **network plugin** or **remote network** for complete customization and control.
 
-Bridge example:
-```docker
-$ docker network create --driver bridge isolated_nw
+Within a user-defined bridge network, linking is not supported. **You can expose and publish container ports on containers in this network.** This is useful if you want to make a portion of the bridge network available to an outside network. (Note: this seems to work as a FW)
 
-1196a4c5af43a21ae38ef34515b6af19236a3fc48122cf585e3f3054d509679b
+The `docker_gwbridge` network is always present when you use overlay networks. (used to communicate between hosts)
 
-$ docker network inspect isolated_nw
+#### Overlay networks in swarm mode
 
-[
-    {
-        "Name": "isolated_nw",
-        "Id": "1196a4c5af43a21ae38ef34515b6af19236a3fc48122cf585e3f3054d509679b",
-        "Scope": "local",
-        "Driver": "bridge",
-        "IPAM": {
-            "Driver": "default",
-            "Config": [
-                {
-                    "Subnet": "172.21.0.0/16",
-                    "Gateway": "172.21.0.1/16"
-                }
-            ]
-        },
-        "Containers": {},
-        "Options": {},
-        "Labels": {}
-    }
-]
+You can create an overlay network on a manager node running in swarm mode without an external key-value store. The swarm makes the overlay network available only to nodes in the swarm that require it for a service. When you create a service that uses the overlay network, the manager node automatically extends the overlay network to nodes that run service tasks.
 
-$ docker network ls
-
-NETWORK ID          NAME                DRIVER
-9f904ee27bf5        none                null
-cf03ee007fb4        host                host
-7fca4eb8c647        bridge              bridge
-c5ee82f76de3        isolated_nw         bridge
+The example below shows how to create a network and use it for a service from a manager node in the swarm:
 ```
+$ docker network create \
+  --driver overlay \
+  --subnet 10.0.9.0/24 \
+  my-multi-host-network
+
+400g6bwzd68jizzdx5pgyoe95
+
+$ docker service create --replicas 2 --network my-multi-host-network --name my-web nginx
+
+716thylsndqma81j6kkkb5aus
+```
+
+Only **swarm services** can connect to overlay networks, not standalone containers. 
+
+#### Exposing and publishing ports
+
+In Docker networking, there are two different mechanisms that directly involve network ports: exposing and publishing ports. This applies to the default bridge network and user-defined bridge networks.
+
+* You expose ports using the EXPOSE keyword in the Dockerfile or the --expose flag to docker run. Exposing ports is a way of documenting which ports are used, but **does not actually map or open any ports**. Exposing ports is optional.
+
+* You publish ports using the --publish or --publish-all flag to docker run. **This tells Docker which ports to open on the container’s network interface. When a port is published, it is mapped to an available high-order port (higher than 30000) on the host machine, unless you specify the port to map to on the host machine at runtime.** You cannot specify the port to map to on the host machine when you build the image (in the Dockerfile), because there is no way to guarantee that the port will be available on the host machine where you run the image.
+
+#### Docker and iptables
+Linux hosts use a kernel module called `iptables` to manage access to network devices, including routing, port forwarding, network address translation (NAT), and other concerns. Docker modifies iptables rules when you start or stop containers which publish ports, when you create or modify networks or attach containers to them, or for other network-related operations.
+
+Docker dynamically manages iptables rules for the daemon, as well as your containers, services, and networks. In Docker 17.06 and higher, you can add rules to a new table called **DOCKER-USER**, and these rules will be loaded before any rules Docker creates automatically. This can be useful if you need to pre-populate iptables rules that need to be in place before Docker runs.
+
+**IPTables Documentation:** https://netfilter.org/documentation/
+
+
+#### Other topics
+* Swarm
+* Use a proxy server with containers
