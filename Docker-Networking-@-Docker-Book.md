@@ -10,8 +10,8 @@ You can think of a veth interface as one end of a virtual network cable. One end
 
 ```
 root@b9107458f16a:/# traceroute google.com
-traceroute to google.com (74.125.228.78), 30 hops max, 60 byte
-packets
+traceroute to google.com (74.125.228.78), 30 hops max, 60 byte packets
+
 172.17.42.1 (172.17.42.1)  
 ...
 ```
