@@ -44,5 +44,3 @@ target     prot opt source               destination
 ACCEPT     tcp  --  172.17.0.2           172.17.0.3           tcp spt:80
 ACCEPT     tcp  --  172.17.0.3           172.17.0.2           tcp dpt:80
 ```
-
-
