@@ -30,6 +30,10 @@ tcp dpt:49161 to
 :172.17.0.18:6379
 ```
 
-![ ](https://i.imgur.com/9A1fLbd.png)
+##### Docker network connection types
 
 ![ ](https://i.imgur.com/QoSg4tG.png)
+
+#### Docker bridge
+
+![ ](https://i.imgur.com/9A1fLbd.png)
